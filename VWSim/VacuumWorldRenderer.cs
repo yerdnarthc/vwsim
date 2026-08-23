@@ -14,11 +14,13 @@ namespace VWSim
     {
         private readonly int _pictureBoxSize;
         private readonly int _cellSize;
+        private readonly int _gridSize;
 
-        public VacuumWorldRenderer(int pictureBoxSize, int cellSize)
+        public VacuumWorldRenderer(int pictureBoxSize, int cellSize, int gridSize)
         {
             _pictureBoxSize = pictureBoxSize;
             _cellSize = cellSize;
+            _gridSize = gridSize;
         }
 
         public Bitmap Render(VacuumEnvironment env)
@@ -39,13 +41,25 @@ namespace VWSim
         {
             g.Clear(Color.Black);
 
-            using (Pen gridPen = new Pen(Color.White, 2))
+            float constGrid = 2;
+            float constPenWidth = 1;
+            float constPenWidthRate = 0.25F;
+
+            float penWidth = constPenWidth - ((_gridSize - constGrid) * constPenWidthRate);
+
+            using (Pen gridPen = new Pen(Color.White, penWidth))
             {
                 // Draw horizontal line dividing top and bottom rows
-                g.DrawLine(gridPen, 0, _cellSize, _pictureBoxSize, _cellSize);
+                for (int row = 2, i = 1; row <= _gridSize; row++, i++)
+                {
+                    g.DrawLine(gridPen, 0, _cellSize * i, _pictureBoxSize, _cellSize * i);
+                }
 
                 // Draw vertical line dividing left and right columns
-                g.DrawLine(gridPen, _cellSize, 0, _cellSize, _pictureBoxSize);
+                for (int col = 2, j = 1; col <= _gridSize; col++, j++)
+                {
+                    g.DrawLine(gridPen, _cellSize * j, 0, _cellSize * j, _pictureBoxSize);
+                }
             }
         }
 
@@ -56,18 +70,26 @@ namespace VWSim
             int agentY = agentLoc[0];
             int agentX = agentLoc[1];
 
+            float constGrid = 2;
+            float constRad = 20;
+            float constRadRate = 3.5F;
+
             /*
              * Adjust the offset multiplier to control how far the agent is from the top-left corner of the cell.
              * Positive offsetX = move right, Negative offsetX = move left
              * Positive offsetY = move down, Negative offsetY = move up
              */
-            int offsetXMultiplier = -14;
-            int offsetYMultiplier = -14;
 
-            int centerX = agentX * _cellSize + _cellSize / 2 + offsetXMultiplier;
-            int centerY = agentY * _cellSize + _cellSize / 2 + offsetYMultiplier;
+            float constOffsetMultiplier = 14;
+            float constOffsetRate = 2;
 
-            int radius = 20;
+            float offsetXMultiplier = constOffsetMultiplier - ((_gridSize - constGrid) * constOffsetRate);
+            float offsetYMultiplier = constOffsetMultiplier - ((_gridSize - constGrid) * constOffsetRate);
+
+            float centerX = (agentX * _cellSize) + (_cellSize / 2) - offsetXMultiplier;
+            float centerY = (agentY * _cellSize) + (_cellSize / 2) - offsetYMultiplier;
+
+            float radius = constRad - ((_gridSize - constGrid) * constRadRate);
 
             using (Brush agentBrush = new SolidBrush(Color.Red))
             {
@@ -86,18 +108,28 @@ namespace VWSim
 
             Brush dirtBrush = new SolidBrush(Color.Sienna);
 
-            int dirtWidth = 8;
-            int dirtHeight = 8;
+            float constGrid = 2;
+            float constDirtSize = 8;
+            float constDirtSizeRate = 1.5F;
 
-            int constantOffsetX = 25; // Adjust this value to control the distance of dirt from the center of the cell
-            int constantOffsetY = 25; // Adjust this value to control the distance of dirt from the center of the cell
+            float dirtWidth = constDirtSize - ((_gridSize - constGrid) * constDirtSizeRate);
+            float dirtHeight = constDirtSize - ((_gridSize - constGrid) * constDirtSizeRate);
+
+            float constOffset = 15;
+            float constOffsetRate = 1.75F;
+
+            // Adjust this value to control the distance of dirt from the center of the cell
+            float dirtOffsetX = constOffset - ((_gridSize - constGrid) * constOffsetRate);
+
+            // Adjust this value to control the distance of dirt from the center of the cell
+            float dirtOffsetY = constOffset - ((_gridSize - constGrid) * constOffsetRate); 
 
             List<Dirt> dirts = env.Dirts;
 
             foreach (Dirt dirt in dirts)
             {
-                int centerX = dirt.Col * _cellSize + _cellSize / 2 + dirt.OffsetX + constantOffsetX;
-                int centerY = dirt.Row * _cellSize + _cellSize / 2 + dirt.OffsetY + constantOffsetY;
+                float centerX = (dirt.Col * _cellSize) + (_cellSize / 2) + dirt.OffsetX + dirtOffsetX;
+                float centerY = (dirt.Row * _cellSize) + (_cellSize / 2) + dirt.OffsetY + dirtOffsetY;
 
                 g.FillEllipse(dirtBrush,
                               centerX - dirtWidth / 2,

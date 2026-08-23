@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -29,27 +30,56 @@ namespace VWSim
 
         private CancellationTokenSource _cancellationTokenSource;
 
-        private const int GRID_SIZE = 2;
-        private const int PICTUREBOX_SIZE = 350;
-        private const int CELL_SIZE = PICTUREBOX_SIZE / GRID_SIZE; // 175x175 per cell
+        private VacuumGrid _vacuumGrid;
 
-        private const int LOG_DELAY_MS = 1500; // Delay between log updates in milliseconds
+        private int PICTUREBOX_SIZE;
+        private int GRID_SIZE;
+        private int CELL_SIZE;
+
+        private const int LOG_DELAY_MS = 300; // Delay between log updates in milliseconds
+        private const int MAX_SIMULATION_STEPS = 50; // Maximum number of steps for each agent simulation
 
         public VacuumWorldForm()
         {
             InitializeComponent();
 
+            InitComboBoxGridSizesSelection();
+            GetVacuumWorldDimensions();
             InitRenderer();
+            InitAgentSimulationPanelRenderers();
             InitAgentLabelName();
-
             InitCancelButton();
             InitLabelStatus();
             InitCleaningTimer();
         }
 
+        private void InitComboBoxGridSizesSelection()
+        {
+            if (comboBoxGridSizes.Items.Count > 0)
+            {
+                comboBoxGridSizes.SelectedIndex = 0; // Default to 2x2 grid size
+            }
+        }
+
+        private void GetVacuumWorldDimensions()
+        {
+            PICTUREBOX_SIZE = agentSimulationPanelRandom.GetVacuumWorldPictureBox().Width;
+            GRID_SIZE = GetSelectedGridSize(comboBoxGridSizes.SelectedItem.ToString());
+            CELL_SIZE = PICTUREBOX_SIZE / GRID_SIZE;
+        }
+
         private void InitRenderer()
         {
-            _renderer = new VacuumWorldRenderer(PICTUREBOX_SIZE, CELL_SIZE);
+            Debug.WriteLine($"Checking if VacuumGrid is initialized before the renderer is created: {_vacuumGrid != null}");
+
+            _renderer = new VacuumWorldRenderer(PICTUREBOX_SIZE, CELL_SIZE, GRID_SIZE);
+        }
+
+        private void InitAgentSimulationPanelRenderers()
+        {
+            agentSimulationPanelRandom.Renderer = _renderer;
+            agentSimulationPanelSFA.Renderer = _renderer;
+            agentSimulationPanelMBRA.Renderer = _renderer;
         }
 
         private void InitLabelStatus()
@@ -65,11 +95,11 @@ namespace VWSim
         private void InitSimulations()
         {
             VacuumWorldGenerator generator = new VacuumWorldGenerator();
-            VacuumWorldState initialState = generator.Generate();
+            VacuumWorldState initialState = generator.Generate(_vacuumGrid);
 
-            VacuumEnvironment randomAgentEnv = new VacuumEnvironment(initialState);
-            VacuumEnvironment simpleReflexAgentEnv = new VacuumEnvironment(initialState);
-            VacuumEnvironment modelBasedReflexAgentEnv = new VacuumEnvironment(initialState);
+            VacuumEnvironment randomAgentEnv = new VacuumEnvironment(initialState, _vacuumGrid);
+            VacuumEnvironment simpleReflexAgentEnv = new VacuumEnvironment(initialState, _vacuumGrid);
+            VacuumEnvironment modelBasedReflexAgentEnv = new VacuumEnvironment(initialState, _vacuumGrid);
 
             RandomAgent randomAgent = new RandomAgent();
             SimpleReflexAgent simpleReflexAgent = new SimpleReflexAgent();
@@ -80,8 +110,8 @@ namespace VWSim
             _modelBasedReflexAgentSimulation = new AgentSimulation(modelBasedReflexAgentEnv, modelBasedReflexAgent, "Model-Based Reflex Agent");
 
             _simulations = new VacuumSimulation(
-                            new List<AgentSimulation> { 
-                                _randomAgentSimulation, 
+                            new List<AgentSimulation> {
+                                _randomAgentSimulation,
                                 _simpleReflexAgentSimulation,
                                 _modelBasedReflexAgentSimulation
                             });
@@ -135,7 +165,7 @@ namespace VWSim
             AgentSimulation agentSimulation,
             AgentSimulationPanel agentSimPanel,
             CancellationToken cancellationToken,
-            int maxSteps = 20
+            int maxSteps = MAX_SIMULATION_STEPS
         )
         {
             bool finishedOnOwn = false;
@@ -173,11 +203,34 @@ namespace VWSim
             ShowFinalResults(agentSimPanel, agentSimulation);
         }
 
+        private void HandleGridSizeSelection()
+        {
+            Debug.WriteLine($"Selected grid size: {comboBoxGridSizes.SelectedItem}");
+
+            string selectedSize = comboBoxGridSizes.SelectedItem.ToString();
+            int gridSize = GetSelectedGridSize(selectedSize);
+            _vacuumGrid = new VacuumGrid(gridSize, gridSize);
+
+            GetVacuumWorldDimensions();
+            InitRenderer();
+            InitAgentSimulationPanelRenderers();
+        }
+
+        private int GetSelectedGridSize(string selectedSize)
+        {
+            return int.Parse(selectedSize.Split('x')[0]);
+        }
+
+
+        // ========================= EVENT HANDLERS =========================
+
         private async void buttonSimulate_Click(object sender, EventArgs e)
         {
             labelStatus.Text = "Cleaning.";
 
             _cleaningTimer.Start();
+
+            comboBoxGridSizes.Enabled = false; // Disable the ComboBox during simulation
 
             InitSimulations();
             InitAgentSimulationPanels();
@@ -241,6 +294,8 @@ namespace VWSim
 
                 _cancellationTokenSource.Dispose();
                 _cancellationTokenSource = null;
+
+                comboBoxGridSizes.Enabled = true; // Re-enable the ComboBox after simulation
             }
         }
 
@@ -248,5 +303,11 @@ namespace VWSim
         {
             _cancellationTokenSource?.Cancel();
         }
+
+        private void comboBoxGridSizes_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            HandleGridSizeSelection();
+        }
     }
+
 }

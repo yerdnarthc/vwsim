@@ -6,12 +6,17 @@ namespace VWSimConsole
     {
         static void Main(string[] args)
         {
+            int rows = 2;
+            int cols = 2;
+
+            VacuumGrid vacuumGrid = new VacuumGrid(rows, cols);
+
             VacuumWorldGenerator Generator = new VacuumWorldGenerator();
 
-            VacuumWorldState InitialState = Generator.Generate();
+            VacuumWorldState InitialState = Generator.Generate(vacuumGrid);
 
-            VacuumEnvironment RandomEnv = new VacuumEnvironment(InitialState);
-            VacuumEnvironment SfaEnv = new VacuumEnvironment(InitialState);
+            VacuumEnvironment RandomEnv = new VacuumEnvironment(InitialState, vacuumGrid);
+            VacuumEnvironment SfaEnv = new VacuumEnvironment(InitialState, vacuumGrid);
 
             Agent RandomAgent = new RandomAgent();
             Agent SFAgent = new SimpleReflexAgent();

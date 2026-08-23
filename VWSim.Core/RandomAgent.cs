@@ -9,16 +9,14 @@ namespace VWSim.Core
     public class RandomAgent : Agent
     {
         private readonly Random _rand = new Random();
-        public override object Program(Tuple<int, int, bool> percept)
+        public override object Program(VacuumPercept percept)
         {
-            var tup = percept;
-
-            if (tup == null)
+            if (percept == null)
             {
                 return null;
             }
 
-            bool isDirty = tup.Item3;
+            bool isDirty = percept.IsDirty;
 
             if (isDirty)
             {
@@ -28,9 +26,9 @@ namespace VWSim.Core
             return Agent.AllActions[_rand.Next(1, Agent.AllActions.Count - 1)];
         }
 
-        public override string GetThought(Tuple<int, int, bool> percept, string executedAction)
+        public override string GetThought(VacuumPercept percept, string executedAction)
         {
-            bool isDirty = percept.Item3;
+            bool isDirty = percept.IsDirty;
 
             if (isDirty)
             {

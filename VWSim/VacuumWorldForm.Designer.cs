@@ -33,6 +33,8 @@
             this.buttonCancel = new System.Windows.Forms.Button();
             this.labelVWSim = new System.Windows.Forms.Label();
             this.labelSubtitle = new System.Windows.Forms.Label();
+            this.labelGridSize = new System.Windows.Forms.Label();
+            this.comboBoxGridSizes = new System.Windows.Forms.ComboBox();
             this.agentSimulationPanelMBRA = new VWSim.AgentSimulationPanel();
             this.agentSimulationPanelRandom = new VWSim.AgentSimulationPanel();
             this.agentSimulationPanelSFA = new VWSim.AgentSimulationPanel();
@@ -58,8 +60,9 @@
             this.labelStatus.ForeColor = System.Drawing.Color.White;
             this.labelStatus.Location = new System.Drawing.Point(31, 330);
             this.labelStatus.Name = "labelStatus";
-            this.labelStatus.Size = new System.Drawing.Size(0, 19);
+            this.labelStatus.Size = new System.Drawing.Size(131, 19);
             this.labelStatus.TabIndex = 7;
+            this.labelStatus.Text = "Simulation status";
             this.labelStatus.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // buttonCancel
@@ -98,6 +101,36 @@
             this.labelSubtitle.TabIndex = 10;
             this.labelSubtitle.Text = "Vacuum World Pocket Simulator";
             // 
+            // labelGridSize
+            // 
+            this.labelGridSize.AutoSize = true;
+            this.labelGridSize.Font = new System.Drawing.Font("Unispace", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelGridSize.ForeColor = System.Drawing.Color.White;
+            this.labelGridSize.Location = new System.Drawing.Point(44, 412);
+            this.labelGridSize.Name = "labelGridSize";
+            this.labelGridSize.Size = new System.Drawing.Size(118, 23);
+            this.labelGridSize.TabIndex = 14;
+            this.labelGridSize.Text = "Grid Size";
+            // 
+            // comboBoxGridSizes
+            // 
+            this.comboBoxGridSizes.DropDownHeight = 150;
+            this.comboBoxGridSizes.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBoxGridSizes.Font = new System.Drawing.Font("Unispace", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.comboBoxGridSizes.FormattingEnabled = true;
+            this.comboBoxGridSizes.IntegralHeight = false;
+            this.comboBoxGridSizes.ItemHeight = 19;
+            this.comboBoxGridSizes.Items.AddRange(new object[] {
+            "2x2",
+            "3x3",
+            "4x4",
+            "5x5"});
+            this.comboBoxGridSizes.Location = new System.Drawing.Point(192, 408);
+            this.comboBoxGridSizes.Name = "comboBoxGridSizes";
+            this.comboBoxGridSizes.Size = new System.Drawing.Size(106, 27);
+            this.comboBoxGridSizes.TabIndex = 15;
+            this.comboBoxGridSizes.SelectedIndexChanged += new System.EventHandler(this.comboBoxGridSizes_SelectedIndexChanged);
+            // 
             // agentSimulationPanelMBRA
             // 
             this.agentSimulationPanelMBRA.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
@@ -128,6 +161,8 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
             this.ClientSize = new System.Drawing.Size(1784, 961);
+            this.Controls.Add(this.comboBoxGridSizes);
+            this.Controls.Add(this.labelGridSize);
             this.Controls.Add(this.agentSimulationPanelMBRA);
             this.Controls.Add(this.agentSimulationPanelRandom);
             this.Controls.Add(this.agentSimulationPanelSFA);
@@ -153,6 +188,8 @@
         private AgentSimulationPanel agentSimulationPanelRandom;
         private AgentSimulationPanel agentSimulationPanelSFA;
         private AgentSimulationPanel agentSimulationPanelMBRA;
+        private System.Windows.Forms.Label labelGridSize;
+        private System.Windows.Forms.ComboBox comboBoxGridSizes;
     }
 }
 

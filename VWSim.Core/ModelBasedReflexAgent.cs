@@ -17,11 +17,11 @@ namespace VWSim.Core
         // Boundaries coordinate that the agent discovers through movement attempts
         private int? _minX, _maxX, _minY, _maxY;
 
-        public override object Program(Tuple<int, int, bool> percept)
+        public override object Program(VacuumPercept percept)
         {
-            int sensedX = percept.Item1;
-            int sensedY = percept.Item2;
-            bool isDirty = percept.Item3;
+            int sensedX = percept.Row;
+            int sensedY = percept.Col;
+            bool isDirty = percept.IsDirty;
 
             // Only record a boundary hit if the last action was a movement that failed to change coordinates
             bool isMoveAction = _lastAction != AgentAction.Suck && _lastAction != AgentAction.NoOp;
@@ -86,80 +86,88 @@ namespace VWSim.Core
             return _worldModel.Count == expectedTotalCells;
         }
 
-        private bool CanMove(string action)
+        private string ChooseNextExplorationMove()
+        {
+            string[] moves =
+            {
+                AgentAction.MoveRight,
+                AgentAction.MoveDown,
+                AgentAction.MoveLeft,
+                AgentAction.MoveUp
+            };
+
+            foreach (string move in moves)
+            {
+                (int x, int y) nextPosition = GetNextPosition(_currentPos, move);
+
+                if (CanMoveFrom(_currentPos, move) && !_worldModel.ContainsKey(nextPosition))
+                    return move;
+            }
+
+            Queue<((int x, int y) position, string firstMove)> positionsToVisit =
+                new Queue<((int x, int y), string)>();
+            HashSet<(int x, int y)> visitedPositions =
+                new HashSet<(int x, int y)> { _currentPos };
+
+            foreach (string move in moves)
+            {
+                if (!CanMoveFrom(_currentPos, move))
+                    continue;
+
+                (int x, int y) nextPosition = GetNextPosition(_currentPos, move);
+                positionsToVisit.Enqueue((nextPosition, move));
+                visitedPositions.Add(nextPosition);
+            }
+
+            while (positionsToVisit.Count > 0)
+            {
+                ((int x, int y) position, string firstMove) = positionsToVisit.Dequeue();
+
+                if (!_worldModel.ContainsKey(position))
+                    return firstMove;
+
+                foreach (string move in moves)
+                {
+                    if (!CanMoveFrom(position, move))
+                        continue;
+
+                    (int x, int y) nextPosition = GetNextPosition(position, move);
+
+                    if (visitedPositions.Add(nextPosition))
+                        positionsToVisit.Enqueue((nextPosition, firstMove));
+                }
+            }
+
+            return AgentAction.NoOp;
+        }
+
+        private bool CanMoveFrom((int x, int y) position, string action)
         {
             switch (action)
             {
-                case AgentAction.MoveRight: return !_maxY.HasValue || _currentPos.y < _maxY.Value;
-                case AgentAction.MoveLeft: return !_minY.HasValue || _currentPos.y > _minY.Value;
-                case AgentAction.MoveDown: return !_maxX.HasValue || _currentPos.x < _maxX.Value;
-                case AgentAction.MoveUp: return !_minX.HasValue || _currentPos.x > _minX.Value;
-
+                case AgentAction.MoveRight: return !_maxY.HasValue || position.y < _maxY.Value;
+                case AgentAction.MoveLeft: return !_minY.HasValue || position.y > _minY.Value;
+                case AgentAction.MoveDown: return !_maxX.HasValue || position.x < _maxX.Value;
+                case AgentAction.MoveUp: return !_minX.HasValue || position.x > _minX.Value;
                 default: return false;
             }
         }
 
-        private bool IsOppositeMove(string moveA, string moveB)
+        private (int x, int y) GetNextPosition((int x, int y) position, string action)
         {
-            if (moveA == AgentAction.MoveRight && moveB == AgentAction.MoveLeft) return true;
-            if (moveA == AgentAction.MoveLeft && moveB == AgentAction.MoveRight) return true;
-            if (moveA == AgentAction.MoveUp && moveB == AgentAction.MoveDown) return true;
-            if (moveA == AgentAction.MoveDown && moveB == AgentAction.MoveUp) return true;
-
-            return false;
+            switch (action)
+            {
+                case AgentAction.MoveRight: return (position.x, position.y + 1);
+                case AgentAction.MoveLeft: return (position.x, position.y - 1);
+                case AgentAction.MoveDown: return (position.x + 1, position.y);
+                case AgentAction.MoveUp: return (position.x - 1, position.y);
+                default: return position;
+            }
         }
 
-        private string ChooseNextExplorationMove()
+        public override string GetThought(VacuumPercept percept, string executedAction)
         {
-            // Checking Right
-            if (CanMove(AgentAction.MoveRight) && 
-                !_worldModel.ContainsKey((_currentPos.x, _currentPos.y + 1)) && 
-                _lastAction != AgentAction.MoveLeft)
-            {
-                return AgentAction.MoveRight;
-            }
-
-            // Checking Down
-            if (CanMove(AgentAction.MoveDown) && 
-                !_worldModel.ContainsKey((_currentPos.x + 1, _currentPos.y)) && 
-                _lastAction != AgentAction.MoveUp)
-            {
-                return AgentAction.MoveDown;
-            }
-
-            // Checking Left
-            if (CanMove(AgentAction.MoveLeft) && 
-                !_worldModel.ContainsKey((_currentPos.x, _currentPos.y - 1)) && 
-                _lastAction != AgentAction.MoveRight)
-            {
-                return AgentAction.MoveLeft;
-            }
-
-            // Checking Up
-            if (CanMove(AgentAction.MoveUp) && 
-                !_worldModel.ContainsKey((_currentPos.x - 1, _currentPos.y)) && 
-                _lastAction != AgentAction.MoveDown)
-            {
-                return AgentAction.MoveUp;
-            }
-
-            // Fallback: Cycle through directions, respecting known boundaries
-            string[] directionalCycle = { AgentAction.MoveDown, AgentAction.MoveLeft, AgentAction.MoveUp, AgentAction.MoveRight };
-
-            foreach (var dir in directionalCycle)
-            {
-                if (CanMove(dir) && !IsOppositeMove(dir, _lastAction))
-                {
-                    return dir;
-                }
-            }
-
-            return AgentAction.NoOp; // Safest fallback if completely boxed in
-        }
-
-        public override string GetThought(Tuple<int, int, bool> percept, string executedAction)
-        {
-            bool isDirty = percept.Item3;
+            bool isDirty = percept.IsDirty;
 
             if (executedAction == AgentAction.NoOp)
             {

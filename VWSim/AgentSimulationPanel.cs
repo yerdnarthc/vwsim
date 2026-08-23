@@ -14,13 +14,11 @@ namespace VWSim
     public partial class AgentSimulationPanel : UserControl
     {
         private AgentSimulation _agentSimulation;
-        private VacuumWorldRenderer _renderer;
+        public VacuumWorldRenderer Renderer { get; set; }
 
         public AgentSimulationPanel()
         {
             InitializeComponent();
-
-            _renderer = new VacuumWorldRenderer(350, 175); // 2x2 grid, so each cell is 175x175
         }
 
         public void Initialize(AgentSimulation agentSimulation)
@@ -72,7 +70,7 @@ namespace VWSim
 
         public void RenderEnvironment()
         {
-            Bitmap image = _renderer.Render(_agentSimulation.Environment);
+            Bitmap image = Renderer.Render(_agentSimulation.Environment);
 
             if (pictureBoxVacuumWorld.Image != null)
             {
@@ -119,6 +117,11 @@ namespace VWSim
 
             // Force the PictureBox to refresh and show the updated image
             pictureBoxVacuumWorld.Invalidate();
+        }
+
+        public PictureBox GetVacuumWorldPictureBox()
+        {
+            return pictureBoxVacuumWorld;
         }
 
     }

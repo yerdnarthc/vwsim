@@ -8,15 +8,11 @@ namespace VWSim.Core
     {
         private static Random _random = new Random();
 
-        private const int AgentMinX = 0;
-        private const int AgentMaxX = 1;
-        private const int AgentMinY = 0;
-        private const int AgentMaxY = 1;
-
-        public static int[] GeneratePosition()
+        public static int[] GeneratePosition(VacuumGrid vacuumGrid)
         {
-            int x = _random.Next(AgentMinX, AgentMaxX + 1);
-            int y = _random.Next(AgentMinY, AgentMaxY + 1);
+            int x = _random.Next(0, vacuumGrid.Rows);
+            int y = _random.Next(0, vacuumGrid.Cols);
+
             return new int[] { x, y };
         }
     }

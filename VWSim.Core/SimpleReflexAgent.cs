@@ -8,32 +8,24 @@ namespace VWSim.Core
 {
     public class SimpleReflexAgent : Agent
     {
-        private int _currentX = 0;
-        private int _currentY = 0;
-
-        public override object Program(Tuple<int, int, bool> percept)
+        public override object Program(VacuumPercept percept)
         {
-            var tup = percept;
-
-            if (tup == null)
+            if (percept == null)
             {
                 return null;
             }
 
-            bool isDirty = tup.Item3;
+            bool isDirty = percept.IsDirty;
 
             if (isDirty)
             {
                 return AgentAction.Suck;
             }
 
-            _currentX = tup.Item1;
-            _currentY = tup.Item2;
-
-            bool canMoveUp = _currentX > 0;
-            bool canMoveDown = _currentX < 1;
-            bool canMoveLeft = _currentY > 0;
-            bool canMoveRight = _currentY < 1;
+            bool canMoveUp = !percept.UpBlocked;
+            bool canMoveDown = !percept.DownBlocked;
+            bool canMoveLeft = !percept.LeftBlocked;
+            bool canMoveRight = !percept.RightBlocked;
 
             if (canMoveUp && canMoveRight)
             {
@@ -72,9 +64,9 @@ namespace VWSim.Core
 
         }
 
-        public override string GetThought(Tuple<int, int, bool> percept, string executedAction)
+        public override string GetThought(VacuumPercept percept, string executedAction)
         {
-            bool isDirty = percept.Item3;
+            bool isDirty = percept.IsDirty;
 
             if (isDirty) 
             {

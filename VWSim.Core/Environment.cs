@@ -9,6 +9,6 @@ namespace VWSim.Core
     public abstract class Environment
     {
         public abstract void ExecuteAction(Agent agent, string action);
-        public abstract Tuple<int, int, bool> Percept(Agent agent);
+        public abstract VacuumPercept Percept(Agent agent);
     }
 }

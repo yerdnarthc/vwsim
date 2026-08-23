@@ -13,26 +13,26 @@ namespace VWSim.Core
             _rand = new Random();
         }
 
-        public VacuumWorldState Generate()
+        public VacuumWorldState Generate(VacuumGrid vacuumGrid)
         {
-            int[,] grid = new int[2, 2];
+            int[,] grid = new int[vacuumGrid.Rows, vacuumGrid.Cols];
             List<Dirt> dirts = new List<Dirt>();
 
             // Generate grid with random dirt positions
-            for (int row = 0; row < 2; row++)
+            for (int row = 0; row < vacuumGrid.Rows; row++)
             {
-                for (int col = 0; col < 2; col++)
+                for (int col = 0; col < vacuumGrid.Cols; col++)
                 {
                     grid[row, col] = _rand.Next(0, 2); // 0 for clean, 1 for dirty
                 }
             }
 
             // Generate Dirt objects
-            int dirtRandomOffset = 10;
+            int dirtRandomOffset = 5;
 
-            for (int row = 0; row < 2; row++)
+            for (int row = 0; row < vacuumGrid.Rows; row++)
             {
-                for (int col = 0; col < 2; col++)
+                for (int col = 0; col < vacuumGrid.Cols; col++)
                 {
                     int offsetX = _rand.Next(-dirtRandomOffset, dirtRandomOffset + 1);
                     int offsetY = _rand.Next(-dirtRandomOffset, dirtRandomOffset + 1);

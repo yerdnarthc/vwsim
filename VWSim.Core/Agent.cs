@@ -30,10 +30,10 @@ namespace VWSim.Core
 
         public bool AmIDoneCleaningAllDirtyCells { get; set; } = false;
 
-        public abstract object Program(Tuple<int, int, bool> percept);
+        public abstract object Program(VacuumPercept percept);
         public int Performance { get; set; } = 0;
 
-        public virtual string GetThought(Tuple<int, int, bool> percept, string executedAction)
+        public virtual string GetThought(VacuumPercept percept, string executedAction)
         {
             return string.Empty;
         }

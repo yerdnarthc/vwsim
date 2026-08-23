@@ -9,28 +9,27 @@ namespace VWSim.Core
 {
     public class VacuumEnvironment : Environment
     {
-        // 2x2 grid representing the vacuum environment: 1 - dirty, 0 - clean
-        private int[,] _grid = new int[2, 2];
+        private int[,] _grid;
 
         private List<Dirt> _dirts = new List<Dirt>();
 
         private int _agentX;
         private int _agentY;
 
-        // Generate a random position for the agent within the measured grid
-        private int[] _generatedPosition = AgentPositionGenerator.GeneratePosition();
-
         public int TotalDirtCount { get; }
         public int TotalCleanedCount { get; set; } = 0;
 
-        public VacuumEnvironment(VacuumWorldState initialState)
+        public VacuumEnvironment(VacuumWorldState initialState, VacuumGrid vacuumGrid)
         {
             _grid = initialState.Grid.Clone() as int[,];
 
             _dirts = initialState.Dirts.Select(d => new Dirt(d.Row, d.Col, d.OffsetX, d.OffsetY)).ToList();
 
-            _agentX = _generatedPosition[0];
-            _agentY = _generatedPosition[1];
+            // Generate a random position for the agent within the measured grid
+            int[] generatedPosition = AgentPositionGenerator.GeneratePosition(vacuumGrid);
+
+            _agentX = generatedPosition[0];
+            _agentY = generatedPosition[1];
 
             TotalDirtCount = _dirts.Count;
         }
@@ -69,9 +68,9 @@ namespace VWSim.Core
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("Vacuum Environment Grid State:");
 
-            for (int row = 0; row < 2; row++)
+            for (int row = 0; row < _grid.GetLength(0); row++)
             {
-                for (int col = 0; col < 2; col++)
+                for (int col = 0; col < _grid.GetLength(1); col++)
                 {
                     sb.Append(_grid[row, col] + " ");
                 }
@@ -109,7 +108,7 @@ namespace VWSim.Core
                 _agentX--;
                 agent.Performance -= 1; // Cost for moving
             }
-            else if (act.Equals("MoveDown") && _agentX < 1)
+            else if (act.Equals("MoveDown") && _agentX < _grid.GetLength(0) - 1)
             {
                 _agentX++;
                 agent.Performance -= 1; // Cost for moving
@@ -119,7 +118,7 @@ namespace VWSim.Core
                 _agentY--;
                 agent.Performance -= 1; // Cost for moving
             }
-            else if (act.Equals("MoveRight") && _agentY < 1)
+            else if (act.Equals("MoveRight") && _agentY < _grid.GetLength(1) - 1)
             {
                 _agentY++;
                 agent.Performance -= 1; // Cost for moving
@@ -134,12 +133,16 @@ namespace VWSim.Core
             }
         }
 
-        public override Tuple<int, int, bool> Percept(Agent agent)
+        public override VacuumPercept Percept(Agent agent)
         {
-            // Implementation for perceiving the environment
-            bool isDirty = _grid[_agentX, _agentY] == 1;
-
-            return Tuple.Create<int, int, bool>(_agentX, _agentY, isDirty);
+            return new VacuumPercept(
+                _agentX,
+                _agentY,
+                _grid[_agentX, _agentY] == 1,
+                _agentX == 0,
+                _agentX == _grid.GetLength(0) - 1,
+                _agentY == 0,
+                _agentY == _grid.GetLength(1) - 1);
         }
     }
 }
