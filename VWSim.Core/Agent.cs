@@ -45,5 +45,10 @@ namespace VWSim.Core
                 : "[THOUGHT] Max step limit reached.";
         }
 
+        public virtual string GetCancelThought()
+        {
+            return "[THOUGHT] Cleaning operation was canceled.";
+        }
+
     }
 }

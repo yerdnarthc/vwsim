@@ -205,17 +205,23 @@ namespace VWSim
             }
             catch (OperationCanceledException)
             {
-                agentSimulationPanelRandom.PrintBreakLine();
-                agentSimulationPanelSFA.PrintBreakLine();
-
                 agentSimulationPanelRandom.RenderAgentStatusOverlay("CANCELLED", Color.Red);
                 agentSimulationPanelSFA.RenderAgentStatusOverlay("CANCELLED", Color.Red);
 
+                // Only show the final results for the Model-Based Reflex Agent if it hasn't finished cleaning all dirty cells
                 if (!_modelBasedReflexAgentSimulation.Agent.AmIDoneCleaningAllDirtyCells)
                 {
                     agentSimulationPanelMBRA.RenderAgentStatusOverlay("CANCELLED", Color.Red);
+                    agentSimulationPanelMBRA.Log(_modelBasedReflexAgentSimulation.Agent.GetCancelThought());
+                    agentSimulationPanelMBRA.PrintBreakLine();
                     ShowFinalResults(agentSimulationPanelMBRA, _modelBasedReflexAgentSimulation);
                 }
+
+                agentSimulationPanelRandom.Log(_randomAgentSimulation.Agent.GetCancelThought());
+                agentSimulationPanelSFA.Log(_simpleReflexAgentSimulation.Agent.GetCancelThought());
+
+                agentSimulationPanelRandom.PrintBreakLine();
+                agentSimulationPanelSFA.PrintBreakLine();
 
                 ShowFinalResults(agentSimulationPanelRandom, _randomAgentSimulation);
                 ShowFinalResults(agentSimulationPanelSFA, _simpleReflexAgentSimulation);

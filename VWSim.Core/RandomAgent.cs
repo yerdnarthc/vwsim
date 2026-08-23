@@ -44,5 +44,6 @@ namespace VWSim.Core
         {
             return "[THOUGHT] Step limit reached. I react to dirt when seen, \nbut I wander blindly with no memory or map.";
         }
+        
     }
 }
