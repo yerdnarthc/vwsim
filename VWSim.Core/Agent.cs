@@ -50,5 +50,14 @@ namespace VWSim.Core
             return "[THOUGHT] Cleaning operation was canceled.";
         }
 
+        public virtual string GetFinalReport(int dirtsCleaned, int totalEnvironmenmtDirts)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Agent Able To Clean All Dirty Cells: \nUNVERIFIABLE (No Memory)");
+            sb.AppendLine($"\nDirts Cleaned: {dirtsCleaned} / ?");
+
+            return sb.ToString();
+        }
+
     }
 }

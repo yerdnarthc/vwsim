@@ -184,6 +184,17 @@ namespace VWSim.Core
             return "[THOUGHT] Step limit reached before full map verification was completed.";
         }
 
+        public override string GetFinalReport(int dirtsCleaned, int totalEnvironmenmtDirts)
+        {
+            string status = this.AmIDoneCleaningAllDirtyCells ? "TRUE (Verified by Map)" : "FALSE (Exploration Incomplete)";
+            string totalDirtsInfo = this.AmIDoneCleaningAllDirtyCells ? totalEnvironmenmtDirts.ToString() : "?";
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"Agent Able To Clean All Dirty Cells: \n{status}");
+            sb.AppendLine($"\nDirts Cleaned: {dirtsCleaned} / {totalDirtsInfo}");
+
+            return sb.ToString();
+        }
 
     }
 }

@@ -103,11 +103,15 @@ namespace VWSim
 
         private void ShowFinalResults(AgentSimulationPanel agentSimulationPanel, AgentSimulation agentSimulation)
         {
-            string finalScore = $"FINAL SCORE: {agentSimulation.Agent.Performance}\n\n";
-            string cleanedStatus = $"Agent Able To Clean All Dirty Cells: {agentSimulation.Environment.IsAllCleaned().ToString().ToUpper()}\n" +
-                                   $"Dirts Cleaned: {agentSimulation.Environment.TotalCleanedCount} / {agentSimulation.Environment.TotalDirtCount}\n";
+            int finalScore = agentSimulation.Agent.Performance;
+            int cleanedDirts = agentSimulation.Environment.TotalCleanedCount;
+            int totalDirts = agentSimulation.Environment.TotalDirtCount;
 
-            agentSimulationPanel.Log(finalScore + cleanedStatus);
+            string finalScoreMessage = $"FINAL SCORE: {finalScore}\n\n";
+
+            string agentReport = agentSimulation.Agent.GetFinalReport(cleanedDirts, totalDirts);
+
+            agentSimulationPanel.Log(finalScoreMessage + agentReport);
         }
 
         private void ShowDoneCleaningLabel()

@@ -85,6 +85,12 @@ namespace VWSim
         public void Log(string message)
         {
             richTextBoxLog.AppendText(System.Environment.NewLine + message + System.Environment.NewLine);
+
+            richTextBoxLog.SelectionStart = richTextBoxLog.Text.Length;
+
+            richTextBoxLog.SelectionLength = 0;
+
+            richTextBoxLog.ScrollToCaret();
         }
 
         public void RenderAgentStatusOverlay(string titleText, Color textColor)
