@@ -46,26 +46,26 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AgentSimulationPanel.cs">
+    <Compile Include="Controls\AgentSimulationPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="AgentSimulationPanel.Designer.cs">
+    <Compile Include="Controls\AgentSimulationPanel.Designer.cs">
       <DependentUpon>AgentSimulationPanel.cs</DependentUpon>
     </Compile>
-    <Compile Include="ButtonUtil.cs" />
-    <Compile Include="VacuumWorldForm.cs">
+    <Compile Include="Utilities\ButtonUtil.cs" />
+    <Compile Include="Forms\VacuumWorldForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="VacuumWorldForm.Designer.cs">
+    <Compile Include="Forms\VacuumWorldForm.Designer.cs">
       <DependentUpon>VacuumWorldForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="VacuumWorldRenderer.cs" />
-    <EmbeddedResource Include="AgentSimulationPanel.resx">
+    <Compile Include="Rendering\VacuumWorldRenderer.cs" />
+    <EmbeddedResource Include="Controls\AgentSimulationPanel.resx">
       <DependentUpon>AgentSimulationPanel.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="VacuumWorldForm.resx">
+    <EmbeddedResource Include="Forms\VacuumWorldForm.resx">
       <DependentUpon>VacuumWorldForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">

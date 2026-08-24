@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -11,9 +11,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using VWSim.Core;
+using VWSim.Core.Agents;
+using VWSim.Core.Environments;
+using VWSim.Core.Generators;
+using VWSim.Core.Models;
+using VWSim.Core.Simulation;
+using VWSim.Controls;
+using VWSim.Rendering;
+using VWSim.Utilities;
 
-namespace VWSim
+namespace VWSim.Forms
 {
     public partial class VacuumWorldForm : Form
     {

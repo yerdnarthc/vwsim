@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace VWSim.Core
+namespace VWSim.Core.Simulation
 {
     public class SimulationStepResult
     {

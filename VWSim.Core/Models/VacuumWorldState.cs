@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace VWSim.Core
+namespace VWSim.Core.Models
 {
     public class VacuumWorldState
     {

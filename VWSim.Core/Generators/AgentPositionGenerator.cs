@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using VWSim.Core.Models;
 
-namespace VWSim.Core
+namespace VWSim.Core.Generators
 {
     public static class AgentPositionGenerator
     {

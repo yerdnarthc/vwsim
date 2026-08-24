@@ -1,4 +1,4 @@
-namespace VWSim.Core
+namespace VWSim.Core.Models
 {
     public class VacuumPercept
     {

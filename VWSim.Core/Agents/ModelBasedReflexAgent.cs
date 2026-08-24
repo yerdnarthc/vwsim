@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using VWSim.Core.Models;
 
-namespace VWSim.Core
+namespace VWSim.Core.Agents
 {
     public class ModelBasedReflexAgent : Agent
     {

@@ -1,6 +1,6 @@
-﻿using VWSim;
+using VWSim.Controls;
 
-namespace VWSim
+namespace VWSim.Controls
 {
     partial class AgentSimulationPanel
     {

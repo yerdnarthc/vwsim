@@ -1,4 +1,8 @@
-﻿using VWSim.Core;
+using VWSim.Core.Agents;
+using VWSim.Core.Environments;
+using VWSim.Core.Models;
+using VWSim.Core.Simulation;
+using VWSim.Core.Generators;
 
 namespace VWSimConsole
 {

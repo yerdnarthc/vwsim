@@ -1,4 +1,6 @@
-﻿namespace VWSim
+using VWSim.Controls;
+
+namespace VWSim.Forms
 {
     partial class VacuumWorldForm
     {
@@ -43,9 +45,9 @@
             this.labelStepBudgetTitle = new System.Windows.Forms.Label();
             this.numericUpDownSimulationSteps = new System.Windows.Forms.NumericUpDown();
             this.labelStepBudgetHint = new System.Windows.Forms.Label();
-            this.agentSimulationPanelMBRA = new VWSim.AgentSimulationPanel();
-            this.agentSimulationPanelRandom = new VWSim.AgentSimulationPanel();
-            this.agentSimulationPanelSFA = new VWSim.AgentSimulationPanel();
+            this.agentSimulationPanelMBRA = new VWSim.Controls.AgentSimulationPanel();
+            this.agentSimulationPanelRandom = new VWSim.Controls.AgentSimulationPanel();
+            this.agentSimulationPanelSFA = new VWSim.Controls.AgentSimulationPanel();
             ((System.ComponentModel.ISupportInitialize)(this.trackBarSimulationSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownSimulationSteps)).BeginInit();
             this.SuspendLayout();
@@ -331,4 +333,5 @@
         private System.Windows.Forms.Label labelStepBudgetHint;
     }
 }
+
 
