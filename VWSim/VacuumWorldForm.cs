@@ -36,8 +36,10 @@ namespace VWSim
         private int GRID_SIZE;
         private int CELL_SIZE;
 
-        private const int LOG_DELAY_MS = 300; // Delay between log updates in milliseconds
+        private const int DEFAULT_DELAY_MS = 300; // Default delay, can be changed at runtime via TrackBar
         private const int MAX_SIMULATION_STEPS = 50; // Maximum number of steps for each agent simulation
+
+        private int _simulationDelayMs = DEFAULT_DELAY_MS;
 
         public VacuumWorldForm()
         {
@@ -190,7 +192,7 @@ namespace VWSim
                     break;
                 }
 
-                await Task.Delay(LOG_DELAY_MS, cancellationToken);
+                await Task.Delay(_simulationDelayMs, cancellationToken);
             }
 
             if (!finishedOnOwn)
@@ -231,6 +233,7 @@ namespace VWSim
             _cleaningTimer.Start();
 
             comboBoxGridSizes.Enabled = false; // Disable the ComboBox during simulation
+            trackBarSimulationSpeed.Enabled = true; // Enable speed adjustment during simulation
 
             InitSimulations();
             InitAgentSimulationPanels();
@@ -246,7 +249,7 @@ namespace VWSim
             ButtonUtil.SetButtonState(buttonSimulate, false);
             ButtonUtil.SetButtonState(buttonCancel, true);
 
-            await Task.Delay(LOG_DELAY_MS);
+            await Task.Delay(_simulationDelayMs);
 
             try
             {
@@ -296,6 +299,7 @@ namespace VWSim
                 _cancellationTokenSource = null;
 
                 comboBoxGridSizes.Enabled = true; // Re-enable the ComboBox after simulation
+                trackBarSimulationSpeed.Enabled = false; // Disable speed adjustment when simulation ends
             }
         }
 
@@ -307,6 +311,12 @@ namespace VWSim
         private void comboBoxGridSizes_SelectedIndexChanged(object sender, EventArgs e)
         {
             HandleGridSizeSelection();
+        }
+
+        private void trackBarSimulationSpeed_Scroll(object sender, EventArgs e)
+        {
+            _simulationDelayMs = trackBarSimulationSpeed.Value;
+            labelSimulationSpeed.Text = $"Speed: {_simulationDelayMs}ms";
         }
     }
 

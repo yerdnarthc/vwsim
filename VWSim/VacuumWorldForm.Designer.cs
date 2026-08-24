@@ -35,9 +35,13 @@
             this.labelSubtitle = new System.Windows.Forms.Label();
             this.labelGridSize = new System.Windows.Forms.Label();
             this.comboBoxGridSizes = new System.Windows.Forms.ComboBox();
+            this.trackBarSimulationSpeed = new System.Windows.Forms.TrackBar();
+            this.labelSpeedTitle = new System.Windows.Forms.Label();
+            this.labelSimulationSpeed = new System.Windows.Forms.Label();
             this.agentSimulationPanelMBRA = new VWSim.AgentSimulationPanel();
             this.agentSimulationPanelRandom = new VWSim.AgentSimulationPanel();
             this.agentSimulationPanelSFA = new VWSim.AgentSimulationPanel();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarSimulationSpeed)).BeginInit();
             this.SuspendLayout();
             // 
             // buttonSimulate
@@ -106,7 +110,7 @@
             this.labelGridSize.AutoSize = true;
             this.labelGridSize.Font = new System.Drawing.Font("Unispace", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.labelGridSize.ForeColor = System.Drawing.Color.White;
-            this.labelGridSize.Location = new System.Drawing.Point(44, 412);
+            this.labelGridSize.Location = new System.Drawing.Point(43, 597);
             this.labelGridSize.Name = "labelGridSize";
             this.labelGridSize.Size = new System.Drawing.Size(118, 23);
             this.labelGridSize.TabIndex = 14;
@@ -125,17 +129,57 @@
             "3x3",
             "4x4",
             "5x5"});
-            this.comboBoxGridSizes.Location = new System.Drawing.Point(192, 408);
+            this.comboBoxGridSizes.Location = new System.Drawing.Point(191, 593);
             this.comboBoxGridSizes.Name = "comboBoxGridSizes";
             this.comboBoxGridSizes.Size = new System.Drawing.Size(106, 27);
             this.comboBoxGridSizes.TabIndex = 15;
             this.comboBoxGridSizes.SelectedIndexChanged += new System.EventHandler(this.comboBoxGridSizes_SelectedIndexChanged);
+            // 
+            // trackBarSimulationSpeed
+            // 
+            this.trackBarSimulationSpeed.AutoSize = false;
+            this.trackBarSimulationSpeed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
+            this.trackBarSimulationSpeed.Enabled = false;
+            this.trackBarSimulationSpeed.LargeChange = 100;
+            this.trackBarSimulationSpeed.Location = new System.Drawing.Point(35, 461);
+            this.trackBarSimulationSpeed.Maximum = 2000;
+            this.trackBarSimulationSpeed.Minimum = 50;
+            this.trackBarSimulationSpeed.Name = "trackBarSimulationSpeed";
+            this.trackBarSimulationSpeed.Size = new System.Drawing.Size(310, 45);
+            this.trackBarSimulationSpeed.SmallChange = 50;
+            this.trackBarSimulationSpeed.TabIndex = 16;
+            this.trackBarSimulationSpeed.TickFrequency = 50;
+            this.trackBarSimulationSpeed.Value = 300;
+            this.trackBarSimulationSpeed.Scroll += new System.EventHandler(this.trackBarSimulationSpeed_Scroll);
+            // 
+            // labelSpeedTitle
+            // 
+            this.labelSpeedTitle.AutoSize = true;
+            this.labelSpeedTitle.Font = new System.Drawing.Font("Unispace", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelSpeedTitle.ForeColor = System.Drawing.Color.White;
+            this.labelSpeedTitle.Location = new System.Drawing.Point(31, 420);
+            this.labelSpeedTitle.Name = "labelSpeedTitle";
+            this.labelSpeedTitle.Size = new System.Drawing.Size(190, 23);
+            this.labelSpeedTitle.TabIndex = 17;
+            this.labelSpeedTitle.Text = "Animation Speed";
+            // 
+            // labelSimulationSpeed
+            // 
+            this.labelSimulationSpeed.AutoSize = true;
+            this.labelSimulationSpeed.Font = new System.Drawing.Font("Unispace", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelSimulationSpeed.ForeColor = System.Drawing.Color.White;
+            this.labelSimulationSpeed.Location = new System.Drawing.Point(31, 513);
+            this.labelSimulationSpeed.Name = "labelSimulationSpeed";
+            this.labelSimulationSpeed.Size = new System.Drawing.Size(116, 18);
+            this.labelSimulationSpeed.TabIndex = 18;
+            this.labelSimulationSpeed.Text = "Speed: 300ms";
             // 
             // agentSimulationPanelMBRA
             // 
             this.agentSimulationPanelMBRA.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
             this.agentSimulationPanelMBRA.Location = new System.Drawing.Point(1289, 61);
             this.agentSimulationPanelMBRA.Name = "agentSimulationPanelMBRA";
+            this.agentSimulationPanelMBRA.Renderer = null;
             this.agentSimulationPanelMBRA.Size = new System.Drawing.Size(430, 861);
             this.agentSimulationPanelMBRA.TabIndex = 13;
             // 
@@ -144,6 +188,7 @@
             this.agentSimulationPanelRandom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
             this.agentSimulationPanelRandom.Location = new System.Drawing.Point(394, 61);
             this.agentSimulationPanelRandom.Name = "agentSimulationPanelRandom";
+            this.agentSimulationPanelRandom.Renderer = null;
             this.agentSimulationPanelRandom.Size = new System.Drawing.Size(430, 861);
             this.agentSimulationPanelRandom.TabIndex = 11;
             // 
@@ -152,6 +197,7 @@
             this.agentSimulationPanelSFA.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
             this.agentSimulationPanelSFA.Location = new System.Drawing.Point(841, 61);
             this.agentSimulationPanelSFA.Name = "agentSimulationPanelSFA";
+            this.agentSimulationPanelSFA.Renderer = null;
             this.agentSimulationPanelSFA.Size = new System.Drawing.Size(430, 861);
             this.agentSimulationPanelSFA.TabIndex = 12;
             // 
@@ -161,6 +207,9 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(49)))), ((int)(((byte)(49)))));
             this.ClientSize = new System.Drawing.Size(1784, 961);
+            this.Controls.Add(this.labelSimulationSpeed);
+            this.Controls.Add(this.labelSpeedTitle);
+            this.Controls.Add(this.trackBarSimulationSpeed);
             this.Controls.Add(this.comboBoxGridSizes);
             this.Controls.Add(this.labelGridSize);
             this.Controls.Add(this.agentSimulationPanelMBRA);
@@ -174,6 +223,7 @@
             this.Name = "VacuumWorldForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "VWSim | Vacuum World Simulator";
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarSimulationSpeed)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -190,6 +240,9 @@
         private AgentSimulationPanel agentSimulationPanelMBRA;
         private System.Windows.Forms.Label labelGridSize;
         private System.Windows.Forms.ComboBox comboBoxGridSizes;
+        private System.Windows.Forms.TrackBar trackBarSimulationSpeed;
+        private System.Windows.Forms.Label labelSpeedTitle;
+        private System.Windows.Forms.Label labelSimulationSpeed;
     }
 }
 
