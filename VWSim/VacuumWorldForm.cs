@@ -5,6 +5,7 @@ using System.Data;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -37,9 +38,19 @@ namespace VWSim
         private int CELL_SIZE;
 
         private const int DEFAULT_DELAY_MS = 300; // Default delay, can be changed at runtime via TrackBar
-        private const int MAX_SIMULATION_STEPS = 50; // Maximum number of steps for each agent simulation
+        private const int MIN_SIMULATION_STEPS = 30;
+        private const int DEFAULT_SIMULATION_STEPS = 40;
+        private const int MAX_SIMULATION_STEPS = 300;
+
+        private const int PBM_SETSTATE = 0x0410;
+        private const int PBST_NORMAL = 0x0001;
+        private const int PBST_ERROR = 0x0002;
 
         private int _simulationDelayMs = DEFAULT_DELAY_MS;
+        private int _progressStepCounter;
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = false)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         public VacuumWorldForm()
         {
@@ -52,6 +63,8 @@ namespace VWSim
             InitAgentLabelName();
             InitCancelButton();
             InitLabelStatus();
+            InitSimulationStepInput();
+            InitSimulationProgressUi();
             InitCleaningTimer();
         }
 
@@ -87,6 +100,56 @@ namespace VWSim
         private void InitLabelStatus()
         {
             labelStatus.Text = "Click SIMULATE to start cleaning.";
+        }
+
+        private void InitSimulationStepInput()
+        {
+            numericUpDownSimulationSteps.Minimum = MIN_SIMULATION_STEPS;
+            numericUpDownSimulationSteps.Maximum = MAX_SIMULATION_STEPS;
+            numericUpDownSimulationSteps.Value = DEFAULT_SIMULATION_STEPS;
+        }
+
+        private void InitSimulationProgressUi()
+        {
+            progressBarSimulation.Minimum = 0;
+            progressBarSimulation.Maximum = 1;
+            progressBarSimulation.Value = 0;
+            progressBarSimulation.Style = ProgressBarStyle.Continuous;
+            SetProgressBarState(PBST_NORMAL);
+            labelSimulationProgress.Text = "Progress: 0/0";
+        }
+
+        private void ResetSimulationProgress(int maxSteps)
+        {
+            _progressStepCounter = 0;
+            progressBarSimulation.Minimum = 0;
+            progressBarSimulation.Maximum = Math.Max(1, maxSteps);
+            progressBarSimulation.Value = 0;
+            progressBarSimulation.Style = ProgressBarStyle.Continuous;
+            SetProgressBarState(PBST_NORMAL);
+            labelSimulationProgress.Text = $"Progress: 0/{maxSteps}";
+        }
+
+        private void SetProgressBarState(int progressBarState)
+        {
+            if (!progressBarSimulation.IsHandleCreated)
+            {
+                return;
+            }
+
+            SendMessage(progressBarSimulation.Handle, PBM_SETSTATE, (IntPtr)progressBarState, IntPtr.Zero);
+        }
+
+        private void UpdateSimulationProgress(int currentStep, int maxSteps)
+        {
+            if (currentStep <= _progressStepCounter)
+            {
+                return;
+            }
+
+            _progressStepCounter = Math.Min(currentStep, maxSteps);
+            progressBarSimulation.Value = Math.Min(_progressStepCounter, progressBarSimulation.Maximum);
+            labelSimulationProgress.Text = $"Progress: {_progressStepCounter}/{maxSteps}";
         }
 
         private void InitCancelButton()
@@ -167,7 +230,7 @@ namespace VWSim
             AgentSimulation agentSimulation,
             AgentSimulationPanel agentSimPanel,
             CancellationToken cancellationToken,
-            int maxSteps = MAX_SIMULATION_STEPS
+            int maxSteps
         )
         {
             bool finishedOnOwn = false;
@@ -182,6 +245,7 @@ namespace VWSim
                 string agentThought = agentSimulation.Agent.GetThought(percept, simResult.Action);
 
                 agentSimPanel.UpdateSimulationStep(simResult, step + 1);
+                UpdateSimulationProgress(step + 1, maxSteps);
                 agentSimPanel.Log(agentThought);
 
                 if (agentSimulation.Agent.AmIDoneCleaningAllDirtyCells || simResult.Action == "NoOp")
@@ -230,9 +294,14 @@ namespace VWSim
         {
             labelStatus.Text = "Cleaning.";
 
+            int maxStepsPerAgent = (int)numericUpDownSimulationSteps.Value;
+
+            ResetSimulationProgress(maxStepsPerAgent);
+
             _cleaningTimer.Start();
 
             comboBoxGridSizes.Enabled = false; // Disable the ComboBox during simulation
+            numericUpDownSimulationSteps.Enabled = false;
             trackBarSimulationSpeed.Enabled = true; // Enable speed adjustment during simulation
 
             InitSimulations();
@@ -254,17 +323,21 @@ namespace VWSim
             try
             {
                 // Launch all three tasks
-                Task randomAgentTask = RunAgentSimulationAsync(_randomAgentSimulation, agentSimulationPanelRandom, cancellationToken);
-                Task simpleReflexAgentTask = RunAgentSimulationAsync(_simpleReflexAgentSimulation, agentSimulationPanelSFA, cancellationToken);
-                Task mbrAgentTask = RunAgentSimulationAsync(_modelBasedReflexAgentSimulation, agentSimulationPanelMBRA, cancellationToken);
+                Task randomAgentTask = RunAgentSimulationAsync(_randomAgentSimulation, agentSimulationPanelRandom, cancellationToken, maxStepsPerAgent);
+                Task simpleReflexAgentTask = RunAgentSimulationAsync(_simpleReflexAgentSimulation, agentSimulationPanelSFA, cancellationToken, maxStepsPerAgent);
+                Task mbrAgentTask = RunAgentSimulationAsync(_modelBasedReflexAgentSimulation, agentSimulationPanelMBRA, cancellationToken, maxStepsPerAgent);
 
                 // Wait for all TASKS to complete
                 await Task.WhenAll(randomAgentTask, simpleReflexAgentTask, mbrAgentTask);
 
+                UpdateSimulationProgress(maxStepsPerAgent, maxStepsPerAgent);
                 ShowDoneCleaningLabel();
+                labelStatus.Text = $"DONE.";
             }
             catch (OperationCanceledException)
             {
+                SetProgressBarState(PBST_ERROR);
+
                 agentSimulationPanelRandom.RenderAgentStatusOverlay("CANCELLED", Color.Red);
                 agentSimulationPanelSFA.RenderAgentStatusOverlay("CANCELLED", Color.Red);
 
@@ -299,6 +372,7 @@ namespace VWSim
                 _cancellationTokenSource = null;
 
                 comboBoxGridSizes.Enabled = true; // Re-enable the ComboBox after simulation
+                numericUpDownSimulationSteps.Enabled = true;
                 trackBarSimulationSpeed.Enabled = false; // Disable speed adjustment when simulation ends
             }
         }
